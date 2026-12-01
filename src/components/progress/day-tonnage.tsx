@@ -55,6 +55,12 @@ export function DayTonnageGrid({
   // largest value decides how all of them are written.
   const format = tonnageFormatter(trackers.map((t) => t.latest));
 
+  // Only name the plan when there is more than one in play. With a single
+  // plan it is the same word on every card, which is noise; with two it is
+  // the only thing telling two cards called "Legs B" apart.
+  const plans = new Set(trackers.map((t) => t.planName ?? ""));
+  const showPlan = plans.size > 1;
+
   if (trackers.length === 0) {
     return (
       <section className="pane rounded-surface">
@@ -90,11 +96,12 @@ export function DayTonnageGrid({
               happens to be called "Unplanned" cannot collide with the ad-hoc
               bucket. */}
           {trackers.map((tracker) => (
-            <li key={tracker.dayName === null ? "\u0000unplanned" : `day:${tracker.dayName}`}>
+            <li key={`${tracker.planName ?? "\u0000"}\u001f${tracker.dayName ?? "\u0000"}`}>
               <DayCard
                 tracker={tracker}
                 unit={unit}
                 format={format}
+                showPlan={showPlan}
                 onOpen={() => setOpen(tracker)}
               />
             </li>
@@ -104,7 +111,9 @@ export function DayTonnageGrid({
 
       <Sheet
         open={open !== null}
-        title={open?.label ?? ""}
+        title={
+          open ? (showPlan && open.planName ? `${open.label} | ${open.planName}` : open.label) : ""
+        }
         onClose={() => setOpen(null)}
       >
         {open && <DayDetail tracker={open} unit={unit} />}
@@ -117,21 +126,24 @@ function DayCard({
   tracker,
   unit,
   format,
+  showPlan,
   onOpen,
 }: {
   tracker: DayTracker;
   unit: Unit;
   format: (total: number) => string;
+  showPlan: boolean;
   onOpen: () => void;
 }) {
   const change = formatChange(tracker.change);
   const sessions = tracker.points.length;
+  const plan = showPlan ? tracker.planName : null;
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${tracker.label}, ${format(tracker.latest)} ${unit}${
+      aria-label={`${tracker.label}${plan ? ` in ${plan}` : ""}, ${format(tracker.latest)} ${unit}${
         change ? `, ${change} on the previous session` : ""
       }. Open the full trend.`}
       className={clsx(
@@ -146,6 +158,13 @@ function DayCard({
         </span>
         <ArrowRight size={11} className="shrink-0 text-faint" />
       </span>
+
+      {/* Which plan, but only when two of them are on screen. Two cards both
+          reading "LEGS B" with nothing to separate them is worse than no
+          card at all: the reader compares them, and they are not comparable. */}
+      {plan && (
+        <span className="mt-0.5 block truncate text-[11px] text-faint">{plan}</span>
+      )}
 
       <Sparkline points={tracker.points} />
 

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "md" | "lg";
+type Size = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -24,7 +24,11 @@ const VARIANTS: Record<Variant, string> = {
   // A wash and a brighter hairline. Secondary actions are planes, not fills.
   secondary:
     "bg-surface-2 text-text border border-line-strong hover:bg-surface-3 disabled:text-faint",
-  ghost: "text-muted hover:text-text disabled:text-faint",
+  // Still a container, just the quietest one. A bare text button is the thing
+  // this variant used to be, and it reads as a label rather than as something
+  // you can press: the hairline is what says "this is a control".
+  ghost:
+    "border border-line text-muted hover:border-line-strong hover:text-text disabled:text-faint",
   // Solid, not tinted, with a white label at 6.35:1. This variant only ever
   // appears on the confirm step of something irreversible, and a destructive
   // action that looks like every other button is how people delete things they
@@ -35,8 +39,11 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const SIZES: Record<Size, string> = {
-  // Never below 44px: that is the floor for a thumb, and this app is used
-  // one-handed with a bar still in the other.
+  // Never below 44px, at any size: that is the floor for a thumb, and this app
+  // is used one-handed with a bar still in the other. `sm` is smaller type and
+  // tighter padding for a secondary action inside a card, not a smaller
+  // target.
+  sm: "min-h-11 px-3.5 text-xs",
   md: "min-h-11 px-5 text-sm",
   lg: "min-h-13 px-6 text-base",
 };

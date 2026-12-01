@@ -114,6 +114,10 @@ export function FinishSummary({ open, workout, unit, onClose }: Props) {
           .filter(
             (w) =>
               w.day_name === workout.day_name &&
+              // Same plan as well as same day. Two splits can each have a
+              // "Legs B" with a different exercise list, and comparing across
+              // them would report a percentage that means nothing.
+              (w.plan_name ?? null) === (workout.plan_name ?? null) &&
               w.id !== workout.id &&
               w.finished_at !== null &&
               w.started_at < workout.started_at,

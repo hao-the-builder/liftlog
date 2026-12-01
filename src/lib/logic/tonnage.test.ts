@@ -16,9 +16,11 @@ const workout = (
   dayName: string | null,
   startedAt: string,
   finished = true,
+  planName: string | null = dayName === null ? null : "PPL",
 ): TonnageWorkout => ({
   id,
   dayName,
+  planName,
   startedAt,
   finishedAt: finished ? startedAt : null,
 });
@@ -167,6 +169,74 @@ describe("dayTrackers", () => {
 
   it("returns nothing when there is nothing finished", () => {
     expect(dayTrackers([], [])).toEqual([]);
+  });
+
+  it("keeps the same day name in two plans apart", () => {
+    // The reason plan_name is snapshotted at all. Both of these splits have a
+    // "Legs B", holding different exercises at different loads. Merged, the
+    // trend alternates between two unrelated totals and reads as wild swings
+    // in a lift that never changed.
+    const workouts = [
+      workout("w1", "Legs B", "2026-10-01T10:00:00Z", true, "PPL"),
+      workout("w2", "Legs B", "2026-10-04T10:00:00Z", true, "Hypertrophy"),
+      workout("w3", "Legs B", "2026-10-08T10:00:00Z", true, "PPL"),
+    ];
+    const trackers = dayTrackers(workouts, [
+      set("w1", 100, 10),
+      set("w2", 40, 10),
+      set("w3", 110, 10),
+    ]);
+
+    expect(trackers).toHaveLength(2);
+    const ppl = trackers.find((t) => t.planName === "PPL")!;
+    const hyp = trackers.find((t) => t.planName === "Hypertrophy")!;
+
+    // The PPL day compares against the previous PPL day, not against the
+    // lighter hypertrophy session that happened in between.
+    expect(ppl.points.map((point) => point.total)).toEqual([1000, 1100]);
+    expect(ppl.previous).toBe(1000);
+    expect(ppl.change).toBeCloseTo(0.1, 5);
+
+    expect(hyp.points).toHaveLength(1);
+    expect(hyp.change).toBeNull();
+  });
+
+  it("labels both of them with the day, and carries the plan separately", () => {
+    // The card has to say which is which, and the day name alone cannot.
+    const trackers = dayTrackers(
+      [
+        workout("w1", "Legs B", "2026-10-01T10:00:00Z", true, "PPL"),
+        workout("w2", "Legs B", "2026-10-02T10:00:00Z", true, "Hypertrophy"),
+      ],
+      [set("w1", 100, 10), set("w2", 40, 10)],
+    );
+    expect(trackers.map((t) => t.label)).toEqual(["Legs B", "Legs B"]);
+    expect(trackers.map((t) => t.planName).sort()).toEqual(["Hypertrophy", "PPL"]);
+  });
+
+  it("does not split a day whose plan was never stamped", () => {
+    // Sessions logged before plans existed carry no plan name. They belong
+    // with each other, not one bucket each.
+    const trackers = dayTrackers(
+      [
+        workout("w1", "Push A", "2026-10-01T10:00:00Z", true, null),
+        workout("w2", "Push A", "2026-10-08T10:00:00Z", true, null),
+      ],
+      [set("w1", 60, 10), set("w2", 65, 10)],
+    );
+    expect(trackers).toHaveLength(1);
+    expect(trackers[0].points).toHaveLength(2);
+  });
+
+  it("cannot be made to collide by a name containing the separator", () => {
+    const trackers = dayTrackers(
+      [
+        workout("w1", "B|C", "2026-10-01T10:00:00Z", true, "A"),
+        workout("w2", "C", "2026-10-02T10:00:00Z", true, "A|B"),
+      ],
+      [set("w1", 100, 10), set("w2", 100, 10)],
+    );
+    expect(trackers).toHaveLength(2);
   });
 });
 

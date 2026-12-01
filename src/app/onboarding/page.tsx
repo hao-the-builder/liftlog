@@ -57,6 +57,9 @@ export default function OnboardingPage() {
       unit,
       protein_target_g_per_kg: protein,
       default_increment: step,
+      // No plan yet, so nothing to be active. The Plan screen points this at
+      // the first plan the moment there is one.
+      active_plan_id: profile?.active_plan_id ?? null,
       onboarded_at: nowIso(),
       created_at: profile?.created_at ?? nowIso(),
       updated_at: nowIso(),

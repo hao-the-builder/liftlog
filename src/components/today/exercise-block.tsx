@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import clsx from "clsx";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowsDownUp, Lightning, Minus, Plus } from "@phosphor-icons/react/dist/ssr";
 import { SetRow } from "./set-row";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { db } from "@/lib/db/schema";
 import { localDelete } from "@/lib/db/outbox";
 import { allSetsForExercise, lastSessionSets, logSet, updateSet } from "@/lib/db/repo";
@@ -220,14 +221,13 @@ export function ExerciseBlock({ workoutId, userId, unit, plan, onLogged, onSwap,
           {doneCount}/{rowCount}
         </span>
         {onSwap && (
-          <button
-            type="button"
+          <IconButton
+            label={`Swap ${plan.name} for another exercise`}
             onClick={() => onSwap(plan)}
-            aria-label={`Swap ${plan.name} for another exercise`}
-            className="-mt-1 flex h-9 w-9 items-center justify-center rounded-ctl text-faint transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text"
+            className="-mt-1"
           >
             <ArrowsDownUp size={16} />
-          </button>
+          </IconButton>
         )}
       </header>
 
@@ -267,47 +267,22 @@ export function ExerciseBlock({ workoutId, userId, unit, plan, onLogged, onSwap,
         })}
       </div>
 
-      <footer className="flex items-center gap-1 border-t border-line px-2 py-1.5">
-        <SmallAction onClick={() => setExtraSets((n) => n + 1)} icon={<Plus size={13} />}>
+      <footer className="flex items-center gap-2 border-t border-line px-3 py-2">
+        <Button size="sm" variant="ghost" onClick={() => setExtraSets((n) => n + 1)}>
+          <Plus size={13} weight="bold" />
           Add set
-        </SmallAction>
-        <SmallAction
-          onClick={() => setExtraSets((n) => Math.max(0, n - 1))}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
           disabled={rowCount <= Math.max(1, doneCount) || extraSets === 0}
-          icon={<Minus size={13} />}
+          onClick={() => setExtraSets((n) => Math.max(0, n - 1))}
         >
+          <Minus size={13} weight="bold" />
           Remove set
-        </SmallAction>
+        </Button>
       </footer>
     </section>
-  );
-}
-
-function SmallAction({
-  onClick,
-  disabled,
-  icon,
-  children,
-}: {
-  onClick: () => void;
-  disabled?: boolean;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={clsx(
-        "flex min-h-9 items-center gap-1.5 rounded-ctl px-2.5 text-xs font-medium text-muted",
-        "transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text",
-        "disabled:pointer-events-none disabled:text-faint disabled:opacity-50",
-      )}
-    >
-      {icon}
-      {children}
-    </button>
   );
 }
 

@@ -8,7 +8,9 @@
  * the rotation and says almost nothing about getting stronger.
  *
  * So the series here are per workout DAY, each one its own history, compared
- * against the previous occurrence of that same day.
+ * against the previous occurrence of that same day in the same plan. The plan
+ * is part of the key because day names repeat across plans and the exercises
+ * behind them do not.
  *
  * Tonnage is weight x reps summed over the working sets of a session. Warm-ups
  * are excluded, matching `sessionSeries`: they are not what is progressing, and
@@ -26,6 +28,8 @@ export interface TonnageWorkout {
   id: string;
   /** The day's name as stamped when the workout started. Null is ad-hoc. */
   dayName: string | null;
+  /** The plan's name as stamped when the workout started. Null is ad-hoc. */
+  planName: string | null;
   startedAt: string;
   finishedAt: string | null;
 }
@@ -47,6 +51,8 @@ export interface TonnagePoint {
 export interface DayTracker {
   /** The stamped day name, or null for the ad-hoc bucket. */
   dayName: string | null;
+  /** The stamped plan name, or null when the sessions carried none. */
+  planName: string | null;
   /** The label to show. Ad-hoc sessions read as "Unplanned". */
   label: string;
   /** Oldest first, so a chart can draw it directly. */
@@ -123,9 +129,14 @@ export function dayTrackers(
     else setsByWorkout.set(set.workoutId, [set]);
   }
 
-  // Group by day name. The null bucket is kept separate rather than dropped:
-  // an ad-hoc session is real training and should still be visible.
-  const byDay = new Map<string | null, TonnagePoint[]>();
+  // Group by plan and day together. The day name alone is not an identity: a
+  // six-day PPL and a hypertrophy block can both have a "Legs B" with a
+  // different exercise list and a different total, and merging those two
+  // histories produces a line that describes neither.
+  //
+  // The null bucket is kept rather than dropped: an ad-hoc session is real
+  // training and should still be visible.
+  const byDay = new Map<string, { planName: string | null; dayName: string | null; points: TonnagePoint[] }>();
 
   for (const workout of workouts) {
     if (!workout.finishedAt) continue;
@@ -143,20 +154,30 @@ export function dayTrackers(
       sets: counted,
     };
 
-    const bucket = byDay.get(workout.dayName);
-    if (bucket) bucket.push(point);
-    else byDay.set(workout.dayName, [point]);
+    // A unit separator in the key, because it cannot occur in a name the user
+    // typed, so a plan called "A" with a day called "B|C" can never collide
+    // with a plan called "A|B" holding a day called "C".
+    const key = `${workout.planName ?? ""}\u001f${workout.dayName ?? ""}`;
+    const bucket = byDay.get(key);
+    if (bucket) bucket.points.push(point);
+    else
+      byDay.set(key, {
+        planName: workout.planName,
+        dayName: workout.dayName,
+        points: [point],
+      });
   }
 
   const trackers: DayTracker[] = [];
 
-  for (const [dayName, points] of byDay) {
+  for (const { planName, dayName, points } of byDay.values()) {
     points.sort((a, b) => a.t - b.t);
     const latest = points[points.length - 1];
     const previous = points.length > 1 ? points[points.length - 2] : null;
 
     trackers.push({
       dayName,
+      planName,
       label: dayName ?? UNPLANNED_LABEL,
       points,
       latest: latest.total,
@@ -169,11 +190,13 @@ export function dayTrackers(
     });
   }
 
-  // Newest-trained day first. Ties fall back to the label so the order is
-  // stable rather than dependent on insertion.
+  // Newest-trained day first. Ties fall back to the plan and then the label,
+  // so the order is stable rather than dependent on insertion.
   return trackers.sort((a, b) => {
     const diff = b.points[b.points.length - 1].t - a.points[a.points.length - 1].t;
-    return diff !== 0 ? diff : a.label.localeCompare(b.label);
+    if (diff !== 0) return diff;
+    const byPlan = (a.planName ?? "").localeCompare(b.planName ?? "");
+    return byPlan !== 0 ? byPlan : a.label.localeCompare(b.label);
   });
 }
 

@@ -17,6 +17,7 @@ import type {
   BodyweightLogRow,
   ExerciseRow,
   ProfileRow,
+  PlanRow,
   ProteinLogRow,
   SetLogRow,
   SyncableTable,
@@ -69,6 +70,7 @@ export interface TimerState {
 export class LiftlogDB extends Dexie {
   profiles!: Table<ProfileRow, string>;
   exercises!: Table<ExerciseRow, string>;
+  plans!: Table<PlanRow, string>;
   templates!: Table<TemplateRow, string>;
   templateExercises!: Table<TemplateExerciseRow, string>;
   workouts!: Table<WorkoutRow, string>;
@@ -94,6 +96,16 @@ export class LiftlogDB extends Dexie {
       outbox: "++seq, [table+rowId], enqueuedAt",
       meta: "key",
       timers: "key",
+    });
+
+    // v2 adds plans and parents every day to one. Only the changed stores are
+    // restated; Dexie carries the rest forward. No upgrade function: Dexie
+    // stores whole objects regardless of the declared indexes, so existing
+    // template rows survive untouched and simply have no plan_id until the
+    // client adopts them into a default plan.
+    this.version(2).stores({
+      plans: "id, owner_id, plan_order",
+      templates: "id, owner_id, day_order, plan_id, [plan_id+day_order]",
     });
   }
 }

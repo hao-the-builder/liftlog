@@ -9,7 +9,7 @@ import { stubSupabase } from "./stub-supabase";
  * is stubbed, so what is actually exercised is the client, the local
  * database, the sync queue and the UI.
  */
-test("a new lifter signs up, builds a day, and logs a set", async ({ page }) => {
+test("a new lifter signs up, builds a plan, and logs a set", async ({ page }) => {
   const stub = await stubSupabase(page);
 
   // --- sign in -----------------------------------------------------------
@@ -33,9 +33,20 @@ test("a new lifter signs up, builds a day, and logs a set", async ({ page }) => 
   await page.getByLabel("Smallest weight jump").fill("2.5");
   await page.getByRole("button", { name: "Build my plan" }).click();
 
-  // --- build a day -------------------------------------------------------
+  // --- build a plan, then a day in it ------------------------------------
   await expect(page.getByRole("heading", { name: "No plan yet" })).toBeVisible();
-  await page.getByRole("button", { name: "Add your first day" }).click();
+  await page.getByRole("button", { name: "Add your first plan" }).click();
+
+  // The sheet offers an empty plan or a built-in one; empty is the default.
+  const addPlan = page.getByRole("dialog", { name: "Add a plan" });
+  await addPlan.getByLabel("Plan name").fill("My split");
+  await addPlan.getByRole("button", { name: "Add plan" }).click();
+
+  // A first plan becomes the active one with no further asking, which is what
+  // lets Today find it a moment later.
+  await page.getByRole("link", { name: /My split/ }).click();
+  await expect(page.getByRole("heading", { name: "No days yet" })).toBeVisible();
+  await page.getByRole("button", { name: "Add a training day" }).click();
 
   await page.getByRole("link", { name: /Day 1/ }).click();
   await page.getByRole("button", { name: "Add exercise" }).click();
@@ -47,7 +58,9 @@ test("a new lifter signs up, builds a day, and logs a set", async ({ page }) => 
 
   // --- train it ----------------------------------------------------------
   await page.getByRole("link", { name: "Today" }).click();
-  await expect(page.getByText("Next up")).toBeVisible();
+  // Exact, because a loose match also hits the dev overlay's hidden
+  // "next upgrade" prompt text.
+  await expect(page.getByText("Next up", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^Start Day 1/ }).click();
 
   await expect(page.getByText("0 of 3 sets done")).toBeVisible();
@@ -71,14 +84,25 @@ test("a new lifter signs up, builds a day, and logs a set", async ({ page }) => 
   await expect(page.getByText("1 of 3 sets done")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: "Undo set 1" })).toBeVisible();
 
-  // --- finish ------------------------------------------------------------
+  // --- finish, which asks first -----------------------------------------
   await page.getByRole("button", { name: "Finish workout" }).click();
+
+  const confirm = page.getByRole("dialog", { name: "Finish this workout?" });
+  // The count is the reason the question is worth asking: two of the three
+  // planned sets are still unlogged.
+  await expect(confirm.getByText(/2 still to go/)).toBeVisible();
+  await confirm.getByRole("button", { name: "Finish workout" }).click();
+
   await expect(page.getByRole("heading", { name: "Session done" })).toBeVisible();
   // The first working set of an exercise is both the heaviest load ever
   // moved and the best estimated 1RM, so it is two records, not one.
   await expect(page.getByText("2 records")).toBeVisible();
 
   // --- and it was queued for the server ----------------------------------
+  // Nothing threw along the way. Checked explicitly because the dev error
+  // overlay is suppressed for this run.
+  expect(stub.pageErrors).toEqual([]);
+
   expect(stub.writes.set_logs ?? []).toHaveLength(1);
   const logged = (stub.writes.set_logs ?? [])[0] as { weight: number; reps: number };
   expect(logged.weight).toBe(55);

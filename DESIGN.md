@@ -103,6 +103,16 @@ Every number input needs `min-w-0`. An `<input>` carries an intrinsic width of a
 
 Radii, one rule: `4px` controls and chips, `16px` surfaces and sheets, and **full round on every action**. An action in Vector is a capsule. An input is the opposite: a channel cut into the pane, its wash darker than its surroundings and its shadow on the top edge, which is the inverse of how a raised pane is lit.
 
+### Every action carries its container
+
+A control is drawn as a control before it is touched: a capsule for a word, a circle for an icon, both with a hairline. No action is bare text, and none of them relies on hover to become visible.
+
+This is a correction, not a preference. The quiet actions here -- add a set, pick another day, swap an exercise, the settings gear -- were bare glyphs and underlined words that only grew a background on `:hover`. On a desktop that reads as restraint. On a phone there is no hover, so the affordance never arrives: a tappable gear and a decorative one are the same pixels. The design was being evaluated on the one device it is not used on.
+
+A circle is not an exception to the capsule rule, it is the capsule rule with equal sides, which is why `IconButton` and `Button` share one visual grammar. The quietest variant is `ghost`, and even that is a hairline rather than nothing.
+
+Target size does not change with visual weight. `sm` is smaller type and tighter padding, still 44px tall, because the thumb does not get smaller when the label does.
+
 ## Motion
 
 Gate first, then ingredients.
@@ -129,7 +139,7 @@ Empty states say what to do next. Errors name the problem and the recovery. Zero
 
 ## Banned for this project
 
-Icon-heading-text cards as page structure. Eyebrow or kicker labels above a heading. Gradient text. Section numbers. Hand-rolled SVG icons (Phosphor, one weight, everywhere; the logo is the single authored mark). Decorative status dots. Spinners where a skeleton belongs. Dashed gridlines. Dual-axis charts. A number on every data point. **Any hue at all** beyond the hazard red, and that only ever means "this destroys something".
+A bare text button. An action without a container reads as a label, and reads as nothing at all on a phone, where there is no hover to reveal it. Icon-heading-text cards as page structure. Eyebrow or kicker labels above a heading. Gradient text. Section numbers. Hand-rolled SVG icons (Phosphor, one weight, everywhere; the logo is the single authored mark). Decorative status dots. Spinners where a skeleton belongs. Dashed gridlines. Dual-axis charts. A number on every data point. **Any hue at all** beyond the hazard red, and that only ever means "this destroys something".
 
 Also banned: `backdrop-filter` on a pane in normal document flow. Blur is for the layers that genuinely have content moving behind them, which is the tab bar, a sheet, the rest timer and a tooltip. Those use the void at 82% rather than a white wash, because glass over moving content has to obscure it or the type on top stops being readable.
 

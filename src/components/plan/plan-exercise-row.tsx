@@ -155,14 +155,10 @@ export function PlanExerciseRow({
             />
           </label>
 
-          <button
-            type="button"
-            onClick={() => setConfirmRemove(true)}
-            className="flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-150 ease-out hover:text-danger"
-          >
-            <Trash size={15} />
+          <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(true)}>
+            <Trash size={14} />
             Remove from this day
-          </button>
+          </Button>
         </div>
       )}
 

@@ -15,6 +15,13 @@ export interface ProfileRow {
   unit: Unit;
   protein_target_g_per_kg: number;
   default_increment: number;
+  /**
+   * The plan Today rotates through. Null means none chosen yet.
+   *
+   * Here rather than as a flag on plans so that "which plan is live" has one
+   * answer. A boolean per plan can be true twice.
+   */
+  active_plan_id: string | null;
   onboarded_at: string | null;
   created_at: string;
   updated_at: string;
@@ -32,9 +39,25 @@ export interface ExerciseRow {
   updated_at: string;
 }
 
+export interface PlanRow {
+  id: string;
+  owner_id: string;
+  name: string;
+  /** Display order on the Plan screen. Not a rotation: plans do not follow on. */
+  plan_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface TemplateRow {
   id: string;
   owner_id: string;
+  /**
+   * The plan this day belongs to. Null means not yet adopted, which only
+   * happens between migration 0009 landing and the client adopting its own
+   * unparented days.
+   */
+  plan_id: string | null;
   name: string;
   day_order: number;
   is_rest_day: boolean;
@@ -76,6 +99,15 @@ export interface WorkoutRow {
    * workout with no day.
    */
   day_name: string | null;
+  /**
+   * The plan name, snapshotted alongside day_name.
+   *
+   * Day names are not unique across plans: two splits can both have a "Legs
+   * B" with different exercises and a different total. The per-day volume
+   * trend keys on the pair, so that two unrelated histories never average
+   * into one line.
+   */
+  plan_name: string | null;
   started_at: string;
   finished_at: string | null;
   notes: string | null;
@@ -131,11 +163,12 @@ type TableDef<Row, Optional extends keyof Row = never> = {
 export type Database = {
   public: {
     Tables: {
-      profiles: TableDef<ProfileRow, "display_name" | "unit" | "protein_target_g_per_kg" | "default_increment" | "onboarded_at">;
+      profiles: TableDef<ProfileRow, "display_name" | "unit" | "protein_target_g_per_kg" | "default_increment" | "active_plan_id" | "onboarded_at">;
       exercises: TableDef<ExerciseRow, "id" | "equipment" | "secondary_muscles">;
-      templates: TableDef<TemplateRow, "id" | "day_order" | "is_rest_day">;
+      plans: TableDef<PlanRow, "id" | "plan_order">;
+      templates: TableDef<TemplateRow, "id" | "plan_id" | "day_order" | "is_rest_day">;
       template_exercises: TableDef<TemplateExerciseRow, "id" | "position" | "sets" | "rep_min" | "rep_max" | "rest_seconds" | "increment" | "notes">;
-      workouts: TableDef<WorkoutRow, "id" | "template_id" | "day_name" | "started_at" | "finished_at" | "notes">;
+      workouts: TableDef<WorkoutRow, "id" | "template_id" | "day_name" | "plan_name" | "started_at" | "finished_at" | "notes">;
       set_logs: TableDef<SetLogRow, "id" | "rir" | "is_warmup" | "is_drop_set" | "completed_at">;
       bodyweight_logs: TableDef<BodyweightLogRow, "id">;
       protein_logs: TableDef<ProteinLogRow, "id">;
@@ -151,6 +184,7 @@ export type Database = {
 export type SyncableTable =
   | "profiles"
   | "exercises"
+  | "plans"
   | "templates"
   | "template_exercises"
   | "workouts"

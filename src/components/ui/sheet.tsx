@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import clsx from "clsx";
 import { X } from "@phosphor-icons/react/dist/ssr";
+import { IconButton } from "./icon-button";
 
 interface SheetProps {
   open: boolean;
@@ -55,14 +56,9 @@ export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
       <div className="pane-blur-deep flex max-h-[85dvh] flex-col rounded-t-[18px] border-t border-line-strong">
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="text-base font-medium tracking-tight">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-10 w-10 items-center justify-center rounded-ctl text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text"
-          >
-            <X size={18} weight="bold" />
-          </button>
+          <IconButton label="Close" onClick={onClose}>
+            <X size={16} weight="bold" />
+          </IconButton>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto scroll-contain">{children}</div>

@@ -21,7 +21,10 @@ interface Props {
  */
 export function ReorderButtons({ index, total, label, onMove }: Props) {
   return (
-    <div className="flex flex-col">
+    // The pair is one bordered control rather than two bare glyphs. A hairline
+    // around them is what says "these are buttons" on a phone, where there is
+    // no hover state to discover it with.
+    <div className="flex flex-col divide-y divide-line overflow-hidden rounded-full border border-line bg-surface-2">
       <Arrow
         label={`Move ${label} up`}
         disabled={index === 0}
@@ -57,10 +60,10 @@ function Arrow({
       disabled={disabled}
       onClick={onClick}
       className={clsx(
-        "flex h-8 w-9 items-center justify-center rounded-ctl text-faint",
+        "flex h-8 w-9 items-center justify-center text-muted",
         "transition-[color,background-color] duration-150 ease-out",
-        "hover:bg-surface-2 hover:text-text active:scale-[0.94]",
-        "disabled:pointer-events-none disabled:opacity-30",
+        "hover:bg-surface-3 hover:text-text active:bg-surface-3",
+        "disabled:pointer-events-none disabled:text-faint disabled:opacity-40",
       )}
     >
       <Icon size={14} weight="bold" />

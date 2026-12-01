@@ -12,10 +12,10 @@ Next.js 16 (App Router, TypeScript strict) · Tailwind v4 · Supabase (Postgres,
 - **Rest timer.** Stored as an end timestamp, so locking the phone or backgrounding the app cannot drift it. Visible on every screen, with vibration, a tone and a notification.
 - **Progress.** Estimated 1RM and top-set weight per exercise over 4 wk / 12 wk / 6 mo / all, a full session history, and weekly sets per muscle against a 10 to 20 band, this week against last.
 - **Body.** Bodyweight with a 7-day moving average and a weekly rate of change as a percentage of bodyweight, plus a daily protein log against a target derived from your weight.
-- **Plan.** Build any split. Days, rest days, rotation order, per-exercise sets, rep range, rest and weight step, and custom exercises.
+- **Plan.** As many splits as you want, one of them active. A plan is days, rest days, rotation order, per-exercise sets, rep range, rest and weight step, and custom exercises. Start empty or from a built-in plan.
 - **Data.** Export everything as CSVs in one zip. Delete your account and every row with it.
 
-Nothing about the split or the weight jumps is hardcoded. A rest day is a template like any other, and the weight step comes from your profile with an optional override per exercise, because gyms differ.
+Nothing about the split or the weight jumps is hardcoded. A rest day is a template like any other, and the weight step comes from your profile with an optional override per exercise, because gyms differ. Today follows the active plan only, so a second programme can sit beside the first without either one disturbing the other's history.
 
 ---
 
@@ -70,6 +70,7 @@ npx supabase db push
 | `0006_deletions_write_grant.sql` | Lets `delete_row()` write the tombstone it records. Required: without it every delete fails |
 | `0007_start_weight.sql` | A starting weight per exercise per day, used to seed the first session. Required: the app sends this column |
 | `0008_workout_day_name.sql` | Stamps the workout day's name onto the workout, so the per-day volume trend survives a template being renamed or deleted. Required: the app sends this column |
+| `0009_plans.sql` | Plans: a day belongs to one, the profile points at the active one, and the workout snapshots its name. Required: the app sends all three columns |
 
 They are idempotent: running them twice is safe.
 
@@ -141,11 +142,11 @@ Supabase is the source of truth. The phone is the fast path.
 ## Testing
 
 ```bash
-npm test     # 108 unit tests
+npm test     # 164 unit tests
 npm run e2e  # one end-to-end journey
 ```
 
-The unit tests cover the logic worth being sure about: the progression hint, Epley e1RM, PR detection (including replaying a session so a record set early in it raises the bar for the rest), fractional sets per muscle, the moving average and weekly rate of change, per-day tonnage and its comparison against the previous occurrence of that same day, the CSV escaping, and the zip writer. One test parses the library migration to catch the muscle vocabulary drifting away from the one the volume chart groups on.
+The unit tests cover the logic worth being sure about: the progression hint, Epley e1RM, PR detection (including replaying a session so a record set early in it raises the bar for the rest), fractional sets per muscle, the moving average and weekly rate of change, per-day tonnage and its comparison against the previous occurrence of that same day, the CSV escaping, and the zip writer. Two parse the migrations rather than trusting a constant: one catches the muscle vocabulary drifting away from the one the volume chart groups on, and one checks that every exercise a built-in plan names is really in the shared library, so a preset can never import a day with a hole in it.
 
 The end-to-end test runs the whole journey, sign in through to a finished workout, against a stubbed Supabase, so it needs no project, no secrets and no network.
 
@@ -170,8 +171,10 @@ Lighthouse 12 removed the PWA category, so installability was checked directly: 
 
 - **Cache Components is off.** Next 16 enables it by default. Every authenticated screen here renders from IndexedDB in a Client Component, so there is no server-rendered session data worth caching, and leaving it off keeps the app shell fully static, which is what lets the service worker boot the app offline.
 - **The service worker is hand-written** (`public/sw.js`). Next 16 builds with Turbopack and `@serwist/next` hooks into webpack; its Turbopack support is a separate experimental package. The caching here is small enough to state in one file: network-first for navigation, cache-first for content-hashed assets, and never for data.
+- **One plan is active, and Today follows only that one.** A plan that is not active keeps its days and its history untouched, so a second programme can sit beside the first. The workout snapshots both the plan and the day name, because day names repeat across plans and the exercises behind them do not.
+- **The first plan's id is derived from the user id, not random.** Migration 0009 adds `templates.plan_id` without backfilling it; the client adopts its own unparented days. A random id would let a phone and a laptop each mint a plan and split one split in half, so that id is a function of the user instead. Same reasoning for the ids a built-in plan imports under, which is what makes importing one twice a no-op.
 - **Weight increments are typed in, not inferred.** No 2.5 upper / 5 lower rule. A profile default, overridable per exercise.
-- **Charts use a stepped-down volt**, not the UI accent. The accent sits at OKLCH L 0.94 and blooms as a chart fill. The two chart steps were checked against the chart surface for lightness band, chroma, contrast and colour-blind separation.
+- **The recessive chart series is an outline, not a darker fill.** The palette is black, silver and white, and a grey dark enough to sit a clear step below the main series measures 1.66:1 against the pane, which is invisible. Recession is carried by mark form instead: this week is a filled bar, last week a stroked one. See DESIGN.md.
 - **`set_logs` carries `user_id`** even though it could be reached through `workouts`. It keeps the RLS policy a single column comparison instead of a per-row subquery.
 - **Reordering is two buttons, not drag.** Drag inside a scrolling list on a phone fights the scroll, and buttons work from a keyboard and a screen reader for free.
 

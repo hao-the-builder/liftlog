@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { BellSimple, CaretLeft, DownloadSimple, SignOut, Trash } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { IconLink } from "@/components/ui/icon-button";
 import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { useSession } from "@/components/providers/session-provider";
@@ -62,13 +62,9 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-8">
       <header className="flex items-center gap-1 py-4">
-        <Link
-          href="/plan"
-          aria-label="Back"
-          className="-ml-2 flex h-11 w-11 items-center justify-center rounded-ctl text-muted transition-colors duration-150 ease-out hover:bg-surface hover:text-text"
-        >
-          <CaretLeft size={20} />
-        </Link>
+        <IconLink href="/plan" label="Back to your plans" className="-ml-1">
+          <CaretLeft size={18} />
+        </IconLink>
         <h1 className="text-xl font-light tracking-tight">Settings</h1>
       </header>
 
@@ -164,34 +160,32 @@ export default function SettingsPage() {
         </Group>
 
         <Group title="Account">
-          <div className="divide-y divide-line">
+          {/* Buttons, not list rows. A row that only looks tappable because
+              the cursor changes is not tappable-looking on a phone, and these
+              two are the rows where guessing wrong is expensive. */}
+          <div className="space-y-3 px-4 py-4">
             {email && (
-              <p className="px-4 py-3 text-sm text-muted">
+              <p className="text-sm text-muted">
                 Signed in as <span className="text-text">{email}</span>
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="flex min-h-12 w-full items-center gap-2 px-4 py-3 text-left text-sm text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text"
-            >
-              <SignOut size={16} />
-              Sign out
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => void signOut()}>
+                <SignOut size={16} />
+                Sign out
+              </Button>
+              <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
+                <Trash size={16} />
+                Delete account and all data
+              </Button>
+            </div>
             {sync.pending > 0 && (
-              <p className="px-4 py-3 text-xs text-faint">
-                {sync.pending} unsynced change{sync.pending === 1 ? "" : "s"} will stay on this
-                phone and go up when you sign back in.
+              <p className="text-xs text-faint">
+                <span className="tnum">{sync.pending}</span> unsynced change
+                {sync.pending === 1 ? "" : "s"} will stay on this phone and go up when you sign
+                back in.
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="flex min-h-12 w-full items-center gap-2 px-4 py-3 text-left text-sm text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-danger"
-            >
-              <Trash size={16} />
-              Delete account and all data
-            </button>
           </div>
         </Group>
       </div>

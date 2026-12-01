@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { PLAN_PRESETS, PRESET_INTERNALS } from "../src/lib/plans/presets";
 
 /**
  * A stand-in for Supabase, served entirely from Playwright's router.
@@ -81,15 +82,79 @@ const GLOBAL_EXERCISES = [
     created_at: "2026-01-01T00:00:00.000Z",
     updated_at: "2026-01-01T00:00:00.000Z",
   },
+  // Everything the built-in plans reference, generated rather than typed out.
+  // A preset refuses to import while any of its exercises is missing, by
+  // design, so without these the one feature that writes a whole plan at once
+  // could not be exercised at all. Names are what matter here; the muscle is
+  // a placeholder, since nothing in the journey groups on it.
+  ...presetLibraryNames().map((name, index) => ({
+    id: `bbbbbbbb-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
+    owner_id: null,
+    name,
+    equipment: "machine",
+    primary_muscle: "chest",
+    secondary_muscles: [] as string[],
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+  })),
 ];
+
+/**
+ * The library names the presets expect, minus the ones a preset creates for
+ * itself and the few written out above.
+ */
+function presetLibraryNames(): string[] {
+  const createdByImport = new Set(
+    PRESET_INTERNALS.NEW_EXERCISES.map((definition) => definition.name.toLowerCase()),
+  );
+  const alreadyListed = new Set(["lat pulldown", "machine chest press", "leg press"]);
+
+  const names = new Map<string, string>();
+  for (const preset of PLAN_PRESETS) {
+    for (const day of preset.days) {
+      for (const exercise of day.exercises) {
+        const key = exercise.exercise.toLowerCase();
+        if (createdByImport.has(key) || alreadyListed.has(key)) continue;
+        names.set(key, exercise.exercise);
+      }
+    }
+  }
+  return [...names.values()];
+}
 
 export interface StubState {
   /** Every row the client pushed, by table. */
   writes: Record<string, unknown[]>;
+  /** Uncaught errors from the page, asserted empty at the end of the run. */
+  pageErrors: string[];
 }
 
 export async function stubSupabase(page: Page): Promise<StubState> {
-  const state: StubState = { writes: {} };
+  const state: StubState = { writes: {}, pageErrors: [] };
+
+  // The Next dev overlay floats over the bottom tab bar and swallows taps
+  // there. next.config.ts already sets devIndicators: false, which covers the
+  // old indicator but not the security-advisory badge Next 16.4 added, and
+  // that badge sits exactly on the Today tab.
+  //
+  // Hiding it would also hide a genuine runtime error overlay, so the errors
+  // are captured instead and asserted on: a thrown error now fails the test
+  // by name rather than as a mystery timeout on the next click.
+  page.on("pageerror", (error) => {
+    // WebKit reports a blocked request to the .invalid host as an uncaught
+    // error on the first load, before the router has attached. That is the
+    // stub doing its job, not the app failing, so it is not counted.
+    if (error.message.includes("stub.supabase.invalid")) return;
+    state.pageErrors.push(error.message);
+  });
+  // After load rather than before it: injecting into <head> ahead of
+  // hydration risks a mismatch, and the badge only appears once the overlay
+  // has mounted anyway.
+  page.on("load", () => {
+    void page
+      .addStyleTag({ content: "nextjs-portal { display: none !important; }" })
+      .catch(() => {});
+  });
 
   // WebKit is stricter than Chromium here: it rejects a wildcard origin on a
   // request that carries credentials, so the real Origin is echoed back.

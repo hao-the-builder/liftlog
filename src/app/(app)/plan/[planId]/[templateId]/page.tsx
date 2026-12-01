@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CaretLeft, Plus, Trash } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
+import { IconButton, IconLink } from "@/components/ui/icon-button";
 import { Sheet } from "@/components/ui/sheet";
 import { ExercisePicker } from "@/components/today/exercise-picker";
 import { CustomExerciseSheet } from "@/components/plan/custom-exercise-sheet";
@@ -19,7 +20,10 @@ import type { ExerciseRow, TemplateExerciseRow } from "@/lib/types/database";
 export default function TemplateEditorPage() {
   const router = useRouter();
   const { userId, profile } = useSession();
-  const templateId = String(useParams().templateId ?? "");
+  const params = useParams();
+  const planId = String(params.planId ?? "");
+  const templateId = String(params.templateId ?? "");
+  const planHref = `/plan/${planId}`;
 
   const [picking, setPicking] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -41,8 +45,8 @@ export default function TemplateEditorPage() {
     return (
       <div className="px-4 py-6">
         <p className="text-sm text-muted">That day is gone.</p>
-        <Link href="/plan" className="mt-3 inline-block text-sm text-accent hover:underline">
-          Back to plan
+        <Link href={planHref} className="mt-4 inline-block">
+          <Button>Back to the plan</Button>
         </Link>
       </div>
     );
@@ -86,33 +90,24 @@ export default function TemplateEditorPage() {
   const removeDay = async () => {
     for (const row of rows ?? []) await localDelete("template_exercises", row.id);
     await localDelete("templates", templateId);
-    router.replace("/plan");
+    router.replace(planHref);
   };
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-8">
-      <header className="flex items-center gap-1 py-4">
-        <Link
-          href="/plan"
-          aria-label="Back to plan"
-          className="-ml-2 flex h-11 w-11 items-center justify-center rounded-ctl text-muted transition-colors duration-150 ease-out hover:bg-surface hover:text-text"
-        >
-          <CaretLeft size={20} />
-        </Link>
+      <header className="flex items-center gap-2 py-4">
+        <IconLink href={planHref} label="Back to the plan" className="-ml-1">
+          <CaretLeft size={18} />
+        </IconLink>
         <input
           value={template.name}
           onChange={(e) => void rename(e.target.value)}
           aria-label="Day name"
           className="min-w-0 flex-1 rounded-ctl border border-transparent bg-transparent px-2 py-1.5 text-xl font-light tracking-tight text-text transition-colors duration-150 ease-out focus:border-line-strong focus:bg-surface-2 focus:outline-none"
         />
-        <button
-          type="button"
-          onClick={() => setConfirmDelete(true)}
-          aria-label="Delete this day"
-          className="flex h-11 w-11 items-center justify-center rounded-ctl text-faint transition-colors duration-150 ease-out hover:bg-surface hover:text-danger"
-        >
-          <Trash size={18} />
-        </button>
+        <IconButton label="Delete this day" destructive onClick={() => setConfirmDelete(true)}>
+          <Trash size={17} />
+        </IconButton>
       </header>
 
       <label className="flex items-center justify-between gap-3 pane rounded-surface px-4 py-3.5">

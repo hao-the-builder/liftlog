@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CaretDown, Table } from "@phosphor-icons/react/dist/ssr";
+import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { ExercisePicker } from "@/components/today/exercise-picker";
 import { ExerciseCharts } from "@/components/progress/exercise-chart";
@@ -83,6 +84,7 @@ export default function ProgressPage() {
           // undefined would group into a second bucket that renders with the
           // same "Unplanned" label as the null one.
           dayName: w.day_name ?? null,
+          planName: w.plan_name ?? null,
           startedAt: w.started_at,
           finishedAt: w.finished_at,
         })),
@@ -197,14 +199,15 @@ function ViewToggle({
   onToggle: (value: boolean) => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => onToggle(!showTable)}
+    <Button
+      size="sm"
+      variant="ghost"
       aria-pressed={showTable}
-      className="-mt-1 flex min-h-9 shrink-0 items-center gap-1.5 rounded-ctl px-2 text-xs font-medium text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text"
+      className="-mt-1 shrink-0"
+      onClick={() => onToggle(!showTable)}
     >
       <Table size={14} />
       {showTable ? "Chart" : "Table"}
-    </button>
+    </Button>
   );
 }

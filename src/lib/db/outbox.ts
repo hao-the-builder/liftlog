@@ -33,6 +33,8 @@ function localTable(table: SyncableTable): Table<SyncableRow, string> {
       return d.profiles as unknown as Table<SyncableRow, string>;
     case "exercises":
       return d.exercises as unknown as Table<SyncableRow, string>;
+    case "plans":
+      return d.plans as unknown as Table<SyncableRow, string>;
     case "templates":
       return d.templates as unknown as Table<SyncableRow, string>;
     case "template_exercises":

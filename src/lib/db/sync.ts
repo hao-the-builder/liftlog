@@ -29,6 +29,7 @@ const DELETIONS_CURSOR = "cursor:deletions";
 const PULL_ORDER: SyncableTable[] = [
   "profiles",
   "exercises",
+  "plans",
   "templates",
   "template_exercises",
   "workouts",

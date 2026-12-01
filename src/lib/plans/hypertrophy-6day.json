@@ -1,0 +1,382 @@
+{
+  "plan_name": "Hypertrophy 6-Day Split",
+  "days": [
+    {
+      "day": 1,
+      "name": "Push",
+      "exercises": [
+        {
+          "exercise_name": "Low-Incline Dumbbell Press",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 6,
+          "max_reps": 10,
+          "note": "Bench at 15-30 degrees. Elbows about 45 degrees from the torso; lower under control to chest level."
+        },
+        {
+          "exercise_name": "Flat Dumbbell Press",
+          "sets": 2,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Shoulder blades pulled back and down; press up and slightly in."
+        },
+        {
+          "exercise_name": "Cable Fly",
+          "sets": 3,
+          "rest_seconds": 90,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Soft bend in the elbows; bring hands together in front of the chest and squeeze for 1 second."
+        },
+        {
+          "exercise_name": "Cable Lateral Raise",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 12,
+          "max_reps": 20,
+          "note": "Reps are per arm. Cable at hand height. Raise the arm out to the side to shoulder height, leading with the elbow."
+        },
+        {
+          "exercise_name": "Rope Triceps Pushdown",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Elbows pinned at your sides; spread the rope apart at the bottom."
+        },
+        {
+          "exercise_name": "Kneeling Cable Crunch",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Round your spine to bring the ribs toward the hips; don't just bend at the hips."
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "name": "Pull",
+      "exercises": [
+        {
+          "exercise_name": "Lat Pulldown",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Chest up; drive the elbows down and pull the bar to the upper chest."
+        },
+        {
+          "exercise_name": "Narrow-Grip Cable Row",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Pull the handle to the lower ribs and squeeze the shoulder blades; let the arms reach forward fully between reps."
+        },
+        {
+          "exercise_name": "Single-Arm Cable Pulldown",
+          "sets": 2,
+          "rest_seconds": 90,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Reps are per arm. Pull the elbow down toward the hip."
+        },
+        {
+          "exercise_name": "Reverse Pec Deck",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 12,
+          "max_reps": 20,
+          "note": "Arms nearly straight; sweep them back wide, moving from the shoulders rather than squeezing the shoulder blades."
+        },
+        {
+          "exercise_name": "Standing Dumbbell Curl",
+          "sets": 4,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Elbows stay by your sides; no swinging; lower all the way down."
+        },
+        {
+          "exercise_name": "Dumbbell Shrug",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Lift the shoulders straight up toward the ears and pause 1 second; no rolling."
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "name": "Legs A",
+      "exercises": [
+        {
+          "exercise_name": "Seated Leg Curl",
+          "sets": 3,
+          "rest_seconds": 105,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Lean the torso slightly forward; control the lowering phase."
+        },
+        {
+          "exercise_name": "Half-Range Dumbbell Squat",
+          "sets": 2,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Dumbbells at your sides or held at the chest. Squat to half depth with knees tracking over the toes."
+        },
+        {
+          "exercise_name": "Leg Extension",
+          "sets": 4,
+          "rest_seconds": 105,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Pause 1 second at the top; lower under control."
+        },
+        {
+          "exercise_name": "Dumbbell Romanian Deadlift",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 10,
+          "note": "Hinge at the hips with soft knees and a flat back; keep dumbbells close to the legs until you feel a hamstring stretch."
+        },
+        {
+          "exercise_name": "Hip Thrust Machine",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Drive through the heels; pause with hips fully extended; chin tucked."
+        },
+        {
+          "exercise_name": "Seated Calf Raise",
+          "sets": 4,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Pause 1 second in the bottom stretch, then rise all the way up."
+        },
+        {
+          "exercise_name": "Cable Shrug",
+          "sets": 2,
+          "rest_seconds": 75,
+          "min_reps": 12,
+          "max_reps": 15,
+          "note": "Lift the shoulders straight up and pause 1 second at the top."
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "name": "Shoulders + Arms",
+      "exercises": [
+        {
+          "exercise_name": "Seated Dumbbell Shoulder Press",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Elbows slightly in front of the body; press straight overhead."
+        },
+        {
+          "exercise_name": "Cable Lateral Raise",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 12,
+          "max_reps": 20,
+          "note": "Reps are per arm. Cable at hand height. Raise the arm out to the side to shoulder height, leading with the elbow."
+        },
+        {
+          "exercise_name": "Dumbbell Lateral Raise",
+          "sets": 2,
+          "rest_seconds": 60,
+          "min_reps": 15,
+          "max_reps": 25,
+          "note": "Slight forward lean; raise to shoulder height leading with the elbows."
+        },
+        {
+          "exercise_name": "Rear Delt Fly",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 12,
+          "max_reps": 20,
+          "note": "Chest supported or bent over; arms wide, slight elbow bend."
+        },
+        {
+          "exercise_name": "Hammer Curl",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 12,
+          "note": "Neutral grip, palms facing in; elbows stay by your sides."
+        },
+        {
+          "exercise_name": "Straight-Bar Triceps Pushdown",
+          "sets": 2,
+          "rest_seconds": 90,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Elbows pinned at your sides; lock out fully at the bottom."
+        },
+        {
+          "exercise_name": "Single-Arm Cross-Body Cable Extension",
+          "sets": 2,
+          "rest_seconds": 60,
+          "min_reps": 12,
+          "max_reps": 15,
+          "note": "Reps are per arm. Start with the hand near the opposite shoulder; extend the elbow fully out to the side."
+        },
+        {
+          "exercise_name": "Hanging Knee Raise",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 8,
+          "max_reps": 15,
+          "note": "Tilt the pelvis up at the top so the abs do the work; no swinging."
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "name": "Upper",
+      "exercises": [
+        {
+          "exercise_name": "Neutral-Grip Lat Pulldown",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Chest up; pull the handle to the upper chest, driving the elbows down."
+        },
+        {
+          "exercise_name": "Flat Dumbbell Press",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Shoulder blades pulled back and down; press up and slightly in."
+        },
+        {
+          "exercise_name": "T-Bar Row",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Torso hinged about 45 degrees with a flat back; pull toward the lower chest."
+        },
+        {
+          "exercise_name": "Pec Deck",
+          "sets": 2,
+          "rest_seconds": 90,
+          "min_reps": 12,
+          "max_reps": 15,
+          "note": "Control the stretch; squeeze the hands together for 1 second."
+        },
+        {
+          "exercise_name": "Dumbbell Lateral Raise",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 15,
+          "max_reps": 20,
+          "note": "Slight forward lean; raise to shoulder height leading with the elbows."
+        },
+        {
+          "exercise_name": "Rear Delt Fly",
+          "sets": 2,
+          "rest_seconds": 75,
+          "min_reps": 12,
+          "max_reps": 20,
+          "note": "Chest supported or bent over; arms wide, slight elbow bend."
+        },
+        {
+          "exercise_name": "Rope Triceps Pushdown",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Elbows pinned at your sides; spread the rope apart at the bottom. Superset with Standing Dumbbell Curl; rest after both."
+        },
+        {
+          "exercise_name": "Standing Dumbbell Curl",
+          "sets": 3,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 12,
+          "note": "Elbows stay by your sides; no swinging; lower all the way down. Superset with Rope Triceps Pushdown; rest after both."
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "name": "Legs B",
+      "exercises": [
+        {
+          "exercise_name": "Seated Leg Curl",
+          "sets": 3,
+          "rest_seconds": 105,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Lean the torso slightly forward; control the lowering phase."
+        },
+        {
+          "exercise_name": "Half-Range Dumbbell Squat",
+          "sets": 2,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Dumbbells at your sides or held at the chest. Squat to half depth with knees tracking over the toes."
+        },
+        {
+          "exercise_name": "Leg Extension",
+          "sets": 4,
+          "rest_seconds": 105,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Pause 1 second at the top; lower under control."
+        },
+        {
+          "exercise_name": "Dumbbell Romanian Deadlift",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 10,
+          "note": "Hinge at the hips with soft knees and a flat back; keep dumbbells close to the legs until you feel a hamstring stretch."
+        },
+        {
+          "exercise_name": "Hip Thrust Machine",
+          "sets": 3,
+          "rest_seconds": 150,
+          "min_reps": 8,
+          "max_reps": 12,
+          "note": "Drive through the heels; pause with hips fully extended; chin tucked."
+        },
+        {
+          "exercise_name": "Seated Calf Raise",
+          "sets": 4,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Pause 1 second in the bottom stretch, then rise all the way up. First 2 sets supersetted with Kneeling Cable Crunch; last 2 sets alone."
+        },
+        {
+          "exercise_name": "Kneeling Cable Crunch",
+          "sets": 2,
+          "rest_seconds": 75,
+          "min_reps": 10,
+          "max_reps": 15,
+          "note": "Round your spine to bring the ribs toward the hips; don't just bend at the hips. Superset with the first 2 sets of Seated Calf Raise; rest after both."
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "name": "Rest",
+      "exercises": []
+    }
+  ]
+}

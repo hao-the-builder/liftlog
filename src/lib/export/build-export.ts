@@ -24,6 +24,7 @@ export async function buildExportZip(): Promise<Uint8Array> {
   const [
     profiles,
     exercises,
+    plans,
     templates,
     templateExercises,
     workouts,
@@ -33,6 +34,7 @@ export async function buildExportZip(): Promise<Uint8Array> {
   ] = await Promise.all([
     d.profiles.toArray(),
     d.exercises.toArray(),
+    d.plans.toArray(),
     d.templates.toArray(),
     d.templateExercises.toArray(),
     d.workouts.toArray(),
@@ -42,6 +44,7 @@ export async function buildExportZip(): Promise<Uint8Array> {
   ]);
 
   const exerciseName = new Map(exercises.map((e) => [e.id, e.name]));
+  const planName = new Map(plans.map((p) => [p.id, p.name]));
   const templateName = new Map(templates.map((t) => [t.id, t.name]));
   const workoutById = new Map(workouts.map((w) => [w.id, w]));
 
@@ -99,13 +102,16 @@ export async function buildExportZip(): Promise<Uint8Array> {
 
     csvEntry(
       "workouts.csv",
-      ["started_at", "finished_at", "day", "notes", "workout_id", "template_id"],
+      ["started_at", "finished_at", "plan", "day", "notes", "workout_id", "template_id"],
       [...workouts]
         .sort((a, b) => a.started_at.localeCompare(b.started_at))
         .map((w) => [
           w.started_at,
           w.finished_at,
-          w.template_id ? (templateName.get(w.template_id) ?? "") : "",
+          // The snapshots, not a lookup: this is a record of what was trained,
+          // and the plan or day may have been renamed or deleted since.
+          w.plan_name ?? "",
+          w.day_name ?? (w.template_id ? (templateName.get(w.template_id) ?? "") : ""),
           w.notes,
           w.id,
           w.template_id,
@@ -115,6 +121,7 @@ export async function buildExportZip(): Promise<Uint8Array> {
     csvEntry(
       "plan.csv",
       [
+        "plan",
         "day_order",
         "day",
         "rest_day",
@@ -130,15 +137,24 @@ export async function buildExportZip(): Promise<Uint8Array> {
         "exercise_id",
       ],
       [...templates]
-        .sort((a, b) => a.day_order - b.day_order)
+        .sort(
+          (a, b) =>
+            (planName.get(a.plan_id ?? "") ?? "").localeCompare(
+              planName.get(b.plan_id ?? "") ?? "",
+            ) || a.day_order - b.day_order,
+        )
         .flatMap((t) => {
+          const plan = planName.get(t.plan_id ?? "") ?? "";
           const rows = templateExercises
             .filter((te) => te.template_id === t.id)
             .sort((a, b) => a.position - b.position);
           if (rows.length === 0) {
-            return [[t.day_order, t.name, t.is_rest_day, "", "", "", "", "", "", "", "", t.id, ""]];
+            return [
+              [plan, t.day_order, t.name, t.is_rest_day, "", "", "", "", "", "", "", "", t.id, ""],
+            ];
           }
           return rows.map((te) => [
+            plan,
             t.day_order,
             t.name,
             t.is_rest_day,
